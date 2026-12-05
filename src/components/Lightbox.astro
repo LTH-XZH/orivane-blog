@@ -1,0 +1,140 @@
+---
+/**
+ * 图片灯箱：点开正文里的图片，可以放大看、复制、打开原图。
+ * 不依赖任何库，只在页面里真的存在 .prose img 时才生效。
+ */
+---
+
+<div class="lightbox" data-lightbox hidden>
+	<div class="lightbox-bar">
+		<span class="lightbox-count" data-lightbox-count></span>
+		<span class="lightbox-caption" data-lightbox-caption></span>
+		<div class="lightbox-actions">
+			<button type="button" class="lightbox-btn" data-lightbox-copy>复制图片</button>
+			<a class="lightbox-btn" data-lightbox-open target="_blank" rel="noreferrer">原图</a>
+			<button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="关闭">✕</button>
+		</div>
+	</div>
+
+	<button class="lightbox-nav lightbox-prev" type="button" data-lightbox-prev aria-label="上一张">‹</button>
+	<img class="lightbox-img" data-lightbox-img alt="" />
+	<button class="lightbox-nav lightbox-next" type="button" data-lightbox-next aria-label="下一张">›</button>
+
+	<p class="lightbox-tip" data-lightbox-tip hidden></p>
+</div>
+
+<script>
+	const box = document.querySelector<HTMLElement>('[data-lightbox]');
+
+	if (box) {
+		const img = box.querySelector<HTMLImageElement>('[data-lightbox-img]');
+		const count = box.querySelector<HTMLElement>('[data-lightbox-count]');
+		const caption = box.querySelector<HTMLElement>('[data-lightbox-caption]');
+		const openLink = box.querySelector<HTMLAnchorElement>('[data-lightbox-open]');
+		const copyBtn = box.querySelector<HTMLButtonElement>('[data-lightbox-copy]');
+		const tip = box.querySelector<HTMLElement>('[data-lightbox-tip]');
+		const prevBtn = box.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+		const nextBtn = box.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+		// 只接管正文里、没有被链接包住的图片
+		const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img')).filter(
+			(el) => !el.closest('a'),
+		);
+
+		let index = 0;
+		let lastFocus: HTMLElement | null = null;
+
+		const captionOf = (el: HTMLImageElement) => {
+			const figure = el.closest('figure');
+			const figcaption = figure?.querySelector('figcaption')?.textContent?.trim();
+			return figcaption || el.alt || '';
+		};
+
+		const paint = () => {
+			const el = images[index];
+			if (!el || !img) return;
+
+			img.src = el.currentSrc || el.src;
+			img.alt = el.alt;
+			if (count) count.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
+			if (caption) caption.textContent = captionOf(el);
+			if (openLink) openLink.href = el.currentSrc || el.src;
+			if (prevBtn) prevBtn.hidden = images.length < 2;
+			if (nextBtn) nextBtn.hidden = images.length < 2;
+			if (tip) tip.hidden = true;
+		};
+
+		const open = (i: number) => {
+			index = Math.max(0, Math.min(images.length - 1, i));
+			lastFocus = document.activeElement as HTMLElement | null;
+			paint();
+			box.hidden = false;
+			document.body.classList.add('lightbox-open');
+			copyBtn?.focus();
+		};
+
+		const close = () => {
+			box.hidden = true;
+			document.body.classList.remove('lightbox-open');
+			lastFocus?.focus();
+		};
+
+		const step = (delta: number) => {
+			if (images.length < 2) return;
+			index = (index + delta + images.length) % images.length;
+			paint();
+		};
+
+		for (const [i, el] of images.entries()) {
+			el.classList.add('zoomable');
+			el.addEventListener('click', (event) => {
+				event.preventDefault();
+				open(i);
+			});
+		}
+
+		box.addEventListener('click', (event) => {
+			if (event.target === box) close();
+		});
+		box.querySelector('[data-lightbox-close]')?.addEventListener('click', close);
+		prevBtn?.addEventListener('click', () => step(-1));
+		nextBtn?.addEventListener('click', () => step(1));
+
+		document.addEventListener('keydown', (event) => {
+			if (box.hidden) return;
+			if (event.key === 'Escape') close();
+			if (event.key === 'ArrowLeft') step(-1);
+			if (event.key === 'ArrowRight') step(1);
+		});
+
+		copyBtn?.addEventListener('click', async () => {
+			const el = images[index];
+			if (!el) return;
+
+			const say = (text: string) => {
+				if (!tip) return;
+				tip.textContent = text;
+				tip.hidden = false;
+				window.setTimeout(() => {
+					if (tip) tip.hidden = true;
+				}, 2600);
+			};
+
+			try {
+				const res = await fetch(el.currentSrc || el.src);
+				const blob = await res.blob();
+
+				// 浏览器只接受 PNG/JPEG 等有限格式，SVG 之类直接提示另存
+				if (!/^image\/(png|jpeg|webp|gif)$/.test(blob.type)) {
+					say('这个格式无法直接复制，请用「原图」另存。');
+					return;
+				}
+
+				await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+				say('已复制到剪贴板，可以直接粘贴到聊天窗口');
+			} catch {
+				say('浏览器不允许复制，请用「原图」右键保存。');
+			}
+		});
+	}
+</script>

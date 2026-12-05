@@ -1287,6 +1287,155 @@ html[data-theme="dark"] .prose pre.astro-code span {
 	}
 }
 
+/* 图片灯箱 ---------------------------------------------------------------- */
+
+.prose img.zoomable {
+	cursor: zoom-in;
+	transition: opacity 0.15s ease;
+}
+
+.prose img.zoomable:hover {
+	opacity: 0.88;
+}
+
+body.lightbox-open {
+	overflow: hidden;
+}
+
+.lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: grid;
+	grid-template-rows: auto 1fr;
+	background: color-mix(in srgb, #000 82%, transparent);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	padding: 0.9rem clamp(0.75rem, 3vw, 2rem) 1.4rem;
+}
+
+.lightbox[hidden] {
+	display: none;
+}
+
+.lightbox-bar {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	color: #f2efe9;
+	font-family: var(--font-ui);
+	font-size: 0.78rem;
+	letter-spacing: 0.04em;
+}
+
+.lightbox-count {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	opacity: 0.65;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lightbox-caption {
+	flex: 1;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	opacity: 0.8;
+}
+
+.lightbox-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin-left: auto;
+}
+
+.lightbox-btn {
+	padding: 0.3rem 0.7rem;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.06);
+	color: inherit;
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.lightbox-btn:hover {
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
+.lightbox-close {
+	padding: 0.3rem 0.6rem;
+}
+
+.lightbox-img {
+	grid-row: 2;
+	place-self: center;
+	max-width: 94vw;
+	max-height: calc(100vh - 8rem);
+	object-fit: contain;
+	border-radius: 2px;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+	background: var(--bg);
+}
+
+.lightbox-nav {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 2.6rem;
+	height: 5rem;
+	border: 0;
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.08);
+	color: #f2efe9;
+	font-size: 1.8rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.lightbox-nav:hover {
+	background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-nav[hidden] {
+	display: none;
+}
+
+.lightbox-prev {
+	left: clamp(0.4rem, 2vw, 1.4rem);
+}
+
+.lightbox-next {
+	right: clamp(0.4rem, 2vw, 1.4rem);
+}
+
+.lightbox-tip {
+	position: absolute;
+	left: 50%;
+	bottom: 1.6rem;
+	transform: translateX(-50%);
+	margin: 0;
+	padding: 0.4rem 0.9rem;
+	border-radius: 2px;
+	background: rgba(20, 19, 18, 0.92);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	color: #f2efe9;
+	font-size: 0.78rem;
+	white-space: nowrap;
+}
+
+.lightbox-tip[hidden] {
+	display: none;
+}
+
 /* 10 响应式 / 动效 ------------------------------------------------------- */
 
 @media (max-width: 900px) {
