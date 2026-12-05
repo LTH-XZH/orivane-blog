@@ -4,7 +4,7 @@ import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Signature from '../components/Signature.astro';
 import Toc from '../components/Toc.astro';
-import { readingTime } from '../utils/reading-time';
+import { wordCount } from '../utils/word-count';
 import BaseLayout from './BaseLayout.astro';
 
 interface Heading {
@@ -20,7 +20,7 @@ interface Props {
 
 const { post, headings = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, category, tags } = post.data;
-const minutes = readingTime(post.body ?? '');
+const words = wordCount(post.body ?? '');
 const hasToc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3).length > 1;
 
 // 正文里出现 LaTeX 才加载 KaTeX，其它文章一个字节都不多下载
@@ -35,7 +35,7 @@ const hasMath = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\(|\\\[/.test(post.body ?? '');
 					<div class="post-meta">
 						<FormattedDate date={pubDate} />
 						<span aria-hidden="true">·</span>
-						<span>{minutes} 分钟</span>
+						<span>{words} 字</span>
 						<a class="post-category" href={`/categories/${encodeURIComponent(category)}/`}>
 							{category}
 						</a>
