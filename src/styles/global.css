@@ -1037,6 +1037,9 @@ a.cell.is-on:focus-visible {
 	font-size: 0.78rem;
 	letter-spacing: 0.06em;
 	color: var(--muted);
+	/* 署名靠右，和引用正文的左对齐形成对照 */
+	text-align: right;
+	padding-right: 0.2rem;
 }
 
 .prose code {
