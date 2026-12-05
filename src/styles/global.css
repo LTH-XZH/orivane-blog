@@ -1344,13 +1344,6 @@ body.lightbox-open {
 	opacity: 0.8;
 }
 
-.lightbox-actions {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	margin-left: auto;
-}
-
 .lightbox-btn {
 	padding: 0.3rem 0.7rem;
 	border: 1px solid rgba(255, 255, 255, 0.28);
@@ -1363,6 +1356,7 @@ body.lightbox-open {
 	transition:
 		background 0.15s ease,
 		border-color 0.15s ease;
+	margin-left: auto;
 }
 
 .lightbox-btn:hover {
@@ -1415,25 +1409,6 @@ body.lightbox-open {
 
 .lightbox-next {
 	right: clamp(0.4rem, 2vw, 1.4rem);
-}
-
-.lightbox-tip {
-	position: absolute;
-	left: 50%;
-	bottom: 1.6rem;
-	transform: translateX(-50%);
-	margin: 0;
-	padding: 0.4rem 0.9rem;
-	border-radius: 2px;
-	background: rgba(20, 19, 18, 0.92);
-	border: 1px solid rgba(255, 255, 255, 0.22);
-	color: #f2efe9;
-	font-size: 0.78rem;
-	white-space: nowrap;
-}
-
-.lightbox-tip[hidden] {
-	display: none;
 }
 
 /* 10 响应式 / 动效 ------------------------------------------------------- */
