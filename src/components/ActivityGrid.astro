@@ -172,8 +172,12 @@ const payload = {
 			tip.textContent = count > 0 ? `${date} · ${count} 篇` : date;
 
 			const rect = box.getBoundingClientRect();
+			// 贴边时把气泡往里夹，否则窄屏上会顶出横向滚动条
+			const half = Math.max(40, tip.offsetWidth / 2);
+			const x = Math.min(Math.max(event.clientX - rect.left, half), rect.width - half);
+
 			tip.hidden = false;
-			tip.style.left = `${event.clientX - rect.left}px`;
+			tip.style.left = `${x}px`;
 			tip.style.top = `${event.clientY - rect.top - TIP_OFFSET}px`;
 		});
 

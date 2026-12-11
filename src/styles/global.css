@@ -1558,6 +1558,101 @@ body.lightbox-open {
 
 	.prose pre {
 		font-size: 0.78rem;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	/* iOS 上 background-attachment: fixed 会闪、会错位，退回普通滚动 */
+	html[data-bg="art"] {
+		background-attachment: scroll;
+	}
+}
+
+/* 竖屏手机：导航、正文、表格都再收紧一档 */
+@media (max-width: 480px) {
+	.nav {
+		height: 3.5rem;
+	}
+
+	.brand {
+		font-size: 0.76rem;
+		letter-spacing: 0.1em;
+	}
+
+	.nav-links {
+		gap: 0.8rem;
+	}
+
+	.nav-links a {
+		font-size: 0.8rem;
+	}
+
+	/* 触摸目标别小于 36px */
+	.theme-toggle {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+
+	.hero {
+		padding-top: clamp(2.2rem, 8vw, 3.2rem);
+	}
+
+	.hero h1 {
+		font-size: clamp(1.7rem, 7vw, 2.2rem);
+	}
+
+	.home-hero {
+		padding-top: 2.2rem;
+	}
+
+	.posts h3 {
+		font-size: 1.15rem;
+	}
+
+	.posts p {
+		font-size: 0.9rem;
+	}
+
+	.prose h1,
+	.prose h2 {
+		margin-top: 2.4rem;
+		font-size: 1.25rem;
+	}
+
+	.prose h3,
+	.prose h4 {
+		margin-top: 1.8rem;
+		font-size: 1.1rem;
+	}
+
+	.prose pre {
+		padding: 0.8rem 0.85rem;
+		font-size: 0.74rem;
+		line-height: 1.7;
+	}
+
+	.prose table {
+		font-size: 0.82rem;
+	}
+
+	.prose th,
+	.prose td {
+		padding: 0.4em 0.45em;
+	}
+
+	.prose img {
+		margin: 1.4rem 0;
+	}
+
+	.toc-inline {
+		margin-bottom: 1.6rem;
+	}
+
+	.site-foot {
+		font-size: 0.66rem;
+	}
+
+	.post-signature {
+		margin-top: 2rem;
 	}
 }
 
