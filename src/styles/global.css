@@ -38,9 +38,13 @@
 	 * 想换成自己的图： --bg-art: url("/bg/color.jpg");
 	 * 图片放 public/bg/ 下，建议宽 2000px 以上、压到 300KB 以内。
 	 */
-	--bg-art: url("/bg/ff7eb418fd83ef5dba63ce228edbe18e_720.png");
-	/* 彩色模式下压在正文底下的遮罩浓度：越大越"素"，越小越"花" */
-	--bg-veil: 82%;
+	--bg-art: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720.jpg");
+	/*
+	 * 压在正文底下的遮罩浓度：越大越"素"，越小越"花"。
+	 * 65% 是拿这张深蓝照片实测过的：正文对比度仍 9:1 上下，
+	 * 辅助文字（--muted）会自动加深，见 AutoTint。
+	 */
+	--bg-veil: 65%;
 
 	/* 两级宽度：页面 68rem，正文列 36em（约 36 个汉字） */
 	--wrap: 68rem;
@@ -82,8 +86,8 @@ html[data-theme="dark"] {
 	--accent-soft: #2a1f1a;
 
 	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
-	--bg-art: url("/bg/70569e85b9b4763b4b61c4fe83527198_720.jpg");
-	--bg-veil: 82%;
+	--bg-art: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720.jpg");
+	--bg-veil: 76%;
 }
 
 /* 彩色背景：图片贴在 html 上，body 用半透明底色透出来 */

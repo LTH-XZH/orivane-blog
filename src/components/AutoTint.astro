@@ -127,12 +127,13 @@
 		const dark = root.dataset.theme === 'dark';
 		const set = (name: string, value: string) => root.style.setProperty(name, value);
 
-		// 亮度固定、只换色相：保证正文对比度不被图片带跑
-		set('--accent', `oklch(${dark ? 0.74 : 0.46} 0.13 ${hue})`);
-		set('--accent-soft', `oklch(${dark ? 0.36 : 0.93} 0.045 ${hue})`);
-		set('--fg', `oklch(${dark ? 0.92 : 0.21} 0.018 ${hue})`);
-		set('--muted', `oklch(${dark ? 0.68 : 0.5} 0.012 ${hue})`);
-		set('--line', `oklch(${dark ? 0.3 : 0.89} 0.012 ${hue})`);
+		// 亮度固定、只换色相：保证正文对比度不被图片带跑。
+		// 浅色模式下背景被照片压暗，所以正文/辅助文字/分隔线都要比默认更深一点。
+		set('--accent', `oklch(${dark ? 0.74 : 0.42} 0.13 ${hue})`);
+		set('--accent-soft', `oklch(${dark ? 0.36 : 0.9} 0.045 ${hue})`);
+		set('--fg', `oklch(${dark ? 0.92 : 0.2} 0.018 ${hue})`);
+		set('--muted', `oklch(${dark ? 0.7 : 0.36} 0.012 ${hue})`);
+		set('--line', `oklch(${dark ? 0.32 : 0.78} 0.012 ${hue})`);
 	};
 
 	apply();
