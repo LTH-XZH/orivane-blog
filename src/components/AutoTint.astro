@@ -1,0 +1,145 @@
+---
+/**
+ * 跟随背景图自动调色。
+ *
+ * 思路：不直接把图片的主色套到文字上（那样经常看不清），
+ * 而是只取**色相**，亮度/彩度由主题固定——
+ * 于是文字、辅助信息、强调色都会带上背景图的那一层"色温"，
+ * 但对比度仍然和原来一样安全。
+ *
+ * 支持两种 --bg-art：
+ *   url("/bg/color.jpg")  → 采样图片像素
+ *   linear-gradient(...)  → 取渐变里几个色标的平均色相（默认就是这种）
+ */
+---
+
+<script>
+	const root = document.documentElement;
+	const TINTED = ['--accent', '--accent-soft', '--fg', '--muted', '--line'];
+	const supportOklch = CSS.supports('color', 'oklch(0.5 0.1 30)');
+
+	type Sum = { x: number; y: number; weight: number };
+
+	const empty = (): Sum => ({ x: 0, y: 0, weight: 0 });
+
+	/** 把一个颜色累加进色相加权平均（近灰的跳过） */
+	const add = (sum: Sum, r: number, g: number, b: number) => {
+		const max = Math.max(r, g, b);
+		const min = Math.min(r, g, b);
+		const chroma = max - min;
+		if (chroma < 0.08 || max < 0.18 || max > 0.95) return;
+
+		let h = 0;
+		if (max === r) h = ((g - b) / chroma) % 6;
+		else if (max === g) h = (b - r) / chroma + 2;
+		else h = (r - g) / chroma + 4;
+		h = (h * 60 + 360) % 360;
+
+		const w = chroma * chroma * max;
+		sum.x += Math.cos((h * Math.PI) / 180) * w;
+		sum.y += Math.sin((h * Math.PI) / 180) * w;
+		sum.weight += w;
+	};
+
+	const finish = (sum: Sum): number | null => {
+		if (sum.weight < 0.02) return null;
+		return ((Math.atan2(sum.y, sum.x) * 180) / Math.PI + 360) % 360;
+	};
+
+	const bgArt = () => getComputedStyle(root).getPropertyValue('--bg-art').trim();
+
+	const hexToRgb = (hex: string): [number, number, number] | null => {
+		let value = hex.replace('#', '');
+		if (value.length === 3) value = value.replace(/./g, (c) => c + c);
+		if (value.length !== 6) return null;
+		const int = Number.parseInt(value, 16);
+		if (Number.isNaN(int)) return null;
+		return [((int >> 16) & 255) / 255, ((int >> 8) & 255) / 255, (int & 255) / 255];
+	};
+
+	const hueFromGradient = (raw: string): number | null => {
+		const sum = empty();
+		for (const hex of raw.match(/#[0-9a-fA-F]{3,8}/g) ?? []) {
+			const rgb = hexToRgb(hex.slice(0, 7));
+			if (rgb) add(sum, ...rgb);
+		}
+		return finish(sum);
+	};
+
+	const hueFromImage = (url: string): Promise<number | null> =>
+		new Promise((resolve) => {
+			const img = new Image();
+			img.crossOrigin = 'anonymous';
+
+			img.onload = () => {
+				try {
+					const size = 64;
+					const canvas = document.createElement('canvas');
+					canvas.width = size;
+					canvas.height = size;
+					const ctx = canvas.getContext('2d');
+					if (!ctx) return resolve(null);
+
+					ctx.drawImage(img, 0, 0, size, size);
+					const { data } = ctx.getImageData(0, 0, size, size);
+					const sum = empty();
+
+					for (let i = 0; i < data.length; i += 4) {
+						add(sum, data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
+					}
+
+					resolve(finish(sum));
+				} catch {
+					resolve(null);
+				}
+			};
+
+			img.onerror = () => resolve(null);
+			img.src = url;
+		});
+
+	let token = 0;
+	const cache = new Map<string, number | null>();
+
+	const clear = () => {
+		for (const name of TINTED) root.style.removeProperty(name);
+	};
+
+	const apply = async () => {
+		const mine = ++token;
+
+		if (root.dataset.bg !== 'art' || !supportOklch) return clear();
+
+		const raw = bgArt();
+		if (!raw) return clear();
+
+		const urlMatch = raw.match(/url\((['"]?)(.*?)\1\)/);
+		const key = urlMatch ? urlMatch[2] : raw;
+
+		if (!cache.has(key)) {
+			cache.set(key, urlMatch ? await hueFromImage(key) : hueFromGradient(raw));
+		}
+		if (mine !== token) return; // 期间又切换过，放弃这次结果
+
+		const hue = cache.get(key) ?? null;
+		if (hue === null) return clear();
+
+		const dark = root.dataset.theme === 'dark';
+		const set = (name: string, value: string) => root.style.setProperty(name, value);
+
+		// 亮度固定、只换色相：保证正文对比度不被图片带跑
+		set('--accent', `oklch(${dark ? 0.74 : 0.46} 0.13 ${hue})`);
+		set('--accent-soft', `oklch(${dark ? 0.36 : 0.93} 0.045 ${hue})`);
+		set('--fg', `oklch(${dark ? 0.92 : 0.21} 0.018 ${hue})`);
+		set('--muted', `oklch(${dark ? 0.68 : 0.5} 0.012 ${hue})`);
+		set('--line', `oklch(${dark ? 0.3 : 0.89} 0.012 ${hue})`);
+	};
+
+	apply();
+
+	// 切换彩色背景、切换深浅色，都重新算一次
+	new MutationObserver(apply).observe(root, {
+		attributes: true,
+		attributeFilter: ['data-bg', 'data-theme'],
+	});
+</script>

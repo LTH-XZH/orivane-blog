@@ -38,9 +38,9 @@
 	 * 想换成自己的图： --bg-art: url("/bg/color.jpg");
 	 * 图片放 public/bg/ 下，建议宽 2000px 以上、压到 300KB 以内。
 	 */
-	--bg-art: linear-gradient(150deg, #f8ece0 0%, #f0e4ec 48%, #e3e9ef 100%);
+	--bg-art: url("/bg/ff7eb418fd83ef5dba63ce228edbe18e_720.png");
 	/* 彩色模式下压在正文底下的遮罩浓度：越大越"素"，越小越"花" */
-	--bg-veil: 88%;
+	--bg-veil: 82%;
 
 	/* 两级宽度：页面 68rem，正文列 36em（约 36 个汉字） */
 	--wrap: 68rem;
@@ -82,7 +82,7 @@ html[data-theme="dark"] {
 	--accent-soft: #2a1f1a;
 
 	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
-	--bg-art: linear-gradient(150deg, #211c17 0%, #1b1820 48%, #141a1f 100%);
+	--bg-art: url("/bg/70569e85b9b4763b4b61c4fe83527198_720.jpg");
 	--bg-veil: 82%;
 }
 

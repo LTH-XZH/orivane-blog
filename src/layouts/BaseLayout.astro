@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import AutoTint from '../components/AutoTint.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
@@ -54,6 +55,7 @@ const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16/dist';
 		</main>
 		<Footer />
 		<Lightbox />
+		<AutoTint />
 
 		{
 			math && (
