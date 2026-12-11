@@ -1,0 +1,51 @@
+---
+// 彩色背景开关。和深浅色是两个独立维度：
+//   data-theme 控制亮/暗配色，data-bg 控制纯色底/彩色底。
+// 初值同样由 BaseLayout <head> 的内联脚本先写好，避免闪一下。
+---
+
+<button
+	class="theme-toggle bg-toggle"
+	type="button"
+	data-bg-toggle
+	aria-label="打开彩色背景"
+	aria-pressed="false"
+	title="打开彩色背景"
+>
+	<span aria-hidden="true">✦</span>
+</button>
+
+<script>
+	const STORAGE_KEY = 'bg';
+	const root = document.documentElement;
+
+	const sync = () => {
+		const on = root.dataset.bg === 'art';
+		const label = on ? '关闭彩色背景' : '打开彩色背景';
+
+		for (const btn of document.querySelectorAll<HTMLElement>('[data-bg-toggle]')) {
+			btn.setAttribute('aria-pressed', String(on));
+			btn.setAttribute('aria-label', label);
+			btn.setAttribute('title', label);
+		}
+	};
+
+	sync();
+
+	for (const btn of document.querySelectorAll<HTMLElement>('[data-bg-toggle]')) {
+		btn.addEventListener('click', () => {
+			const on = root.dataset.bg === 'art';
+
+			if (on) delete root.dataset.bg;
+			else root.dataset.bg = 'art';
+
+			try {
+				localStorage.setItem(STORAGE_KEY, on ? 'plain' : 'art');
+			} catch {
+				/* 隐私模式禁用存储时忽略 */
+			}
+
+			sync();
+		});
+	}
+</script>

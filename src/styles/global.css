@@ -33,6 +33,15 @@
 	/* 想加背景图 / 纸纹：把 none 换成 url("/bg.jpg") 即可，其余不用动 */
 	--bg-image: none;
 
+	/*
+	 * 彩色模式（导航右上角 ✦）的背景。默认是一层很淡的暖色渐变，
+	 * 想换成自己的图： --bg-art: url("/bg/color.jpg");
+	 * 图片放 public/bg/ 下，建议宽 2000px 以上、压到 300KB 以内。
+	 */
+	--bg-art: linear-gradient(150deg, #f8ece0 0%, #f0e4ec 48%, #e3e9ef 100%);
+	/* 彩色模式下压在正文底下的遮罩浓度：越大越"素"，越小越"花" */
+	--bg-veil: 88%;
+
 	/* 两级宽度：页面 68rem，正文列 36em（约 36 个汉字） */
 	--wrap: 68rem;
 	--measure: 36em;
@@ -71,6 +80,23 @@ html[data-theme="dark"] {
 	--line: #2a2724;
 	--accent: #e08163;
 	--accent-soft: #2a1f1a;
+
+	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
+	--bg-art: linear-gradient(150deg, #211c17 0%, #1b1820 48%, #141a1f 100%);
+	--bg-veil: 82%;
+}
+
+/* 彩色背景：图片贴在 html 上，body 用半透明底色透出来 */
+html[data-bg="art"] {
+	background-image: var(--bg-art);
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-attachment: fixed;
+}
+
+html[data-bg="art"] body {
+	background-color: color-mix(in srgb, var(--bg) var(--bg-veil), transparent);
 }
 
 /* 02 基础排版 ------------------------------------------------------------- */
@@ -292,6 +318,19 @@ video {
 .theme-toggle:hover {
 	color: var(--accent);
 	border-color: var(--accent);
+}
+
+/* 彩色背景按钮：开启后常亮强调色，和深浅色按钮区分开 */
+.bg-toggle[aria-pressed="true"] {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+@media (max-width: 420px) {
+	/* 极窄屏先收掉这个可选按钮，别把导航挤爆 */
+	.bg-toggle {
+		display: none;
+	}
 }
 
 /* 05 首屏 ---------------------------------------------------------------- */

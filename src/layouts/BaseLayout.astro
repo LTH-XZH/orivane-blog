@@ -22,15 +22,20 @@ const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16/dist';
 <!doctype html>
 <html lang={SITE_LOCALE}>
 	<head>
-		<!-- 防闪白：必须在样式生效前把 data-theme 定下来，所以内联在 head 最前面 -->
+		<!-- 防闪白：必须在样式生效前把 data-theme / data-bg 定下来，所以内联在 head 最前面 -->
 		<script is:inline>
 			(function () {
 				try {
-					var stored = localStorage.getItem('theme');
-					if (stored !== 'light' && stored !== 'dark') {
-						stored = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+					var theme = localStorage.getItem('theme');
+					if (theme !== 'light' && theme !== 'dark') {
+						theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 					}
-					document.documentElement.dataset.theme = stored;
+					document.documentElement.dataset.theme = theme;
+
+					// 彩色背景是独立开关，默认关闭
+					if (localStorage.getItem('bg') === 'art') {
+						document.documentElement.dataset.bg = 'art';
+					}
 				} catch (e) {
 					document.documentElement.dataset.theme = 'light';
 				}

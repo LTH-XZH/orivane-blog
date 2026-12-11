@@ -1,5 +1,6 @@
 ---
 import { NAV_LINKS, SITE_TITLE } from '../consts';
+import BackgroundToggle from './BackgroundToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
@@ -25,6 +26,7 @@ function isCurrent(href: string): boolean {
 						</li>
 					))
 				}
+				<li><BackgroundToggle /></li>
 				<li><ThemeToggle /></li>
 			</ul>
 		</nav>
