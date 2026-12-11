@@ -1138,22 +1138,20 @@ a.cell.is-on:focus-visible {
 	background: var(--surface) !important;
 }
 
-/* 彩色背景下，代码块改成深色磨砂玻璃：
-   浅色半透明面板压不住背景，语法高亮的浅色字又会被冲淡；
-   换成深色玻璃 + 深色主题的亮字，既透得出来，对比度也更高。 */
+/* 彩色背景下的代码块：浅色磨砂玻璃。
+   想要更透就调低 --code-veil；调太低注释会开始发灰，这是浅色语法的上限。 */
 html[data-bg="art"] .prose pre.astro-code,
 html[data-bg="art"] .prose pre {
-	background: color-mix(in srgb, #141312 76%, transparent) !important;
-	-webkit-backdrop-filter: blur(18px) saturate(1.4);
-	backdrop-filter: blur(18px) saturate(1.4);
-	border-color: color-mix(in srgb, #fff 16%, transparent);
-	box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+	background: color-mix(in srgb, var(--surface) var(--code-veil, 74%), transparent) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.5);
+	backdrop-filter: blur(18px) saturate(1.5);
+	border-color: color-mix(in srgb, #fff 30%, transparent);
+	box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent);
 }
 
 html[data-bg="art"] .prose :not(pre) > code {
-	background: color-mix(in srgb, #141312 72%, transparent);
-	border-color: color-mix(in srgb, #fff 14%, transparent);
-	color: #e9e4db;
+	background: color-mix(in srgb, var(--surface) 78%, transparent);
+	border-color: color-mix(in srgb, #fff 26%, transparent);
 }
 
 .prose pre.astro-code span {
@@ -1161,11 +1159,6 @@ html[data-bg="art"] .prose :not(pre) > code {
 }
 
 html[data-theme="dark"] .prose pre.astro-code span {
-	color: var(--shiki-dark);
-}
-
-/* 深色玻璃里要用亮色语法，放在最后覆盖上面两条 */
-html[data-bg="art"] .prose pre.astro-code span {
 	color: var(--shiki-dark);
 }
 
