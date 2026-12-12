@@ -97,19 +97,29 @@ html[data-theme="dark"] {
 	--bg-veil: 76%;
 }
 
-/* 彩色背景：图片贴在 html 上，body 用半透明底色透出来 */
-html[data-bg="art"] {
+/*
+ * 彩色背景：用 html::before 做一块"固定在视口"的图层。
+ * 不能直接给 html 设 background-image：
+ *   · background-attachment: scroll 时，背景按整个文档高度缩放，竖屏会被放大且跟着滚动；
+ *   · iOS 又不认 background-attachment: fixed。
+ * 固定定位的伪元素两种设备都表现一致，滚动时背景不动，也不会随文档拉长。
+ */
+html[data-bg="art"]::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
 	background-image: var(--bg-art);
 	background-size: cover;
 	background-position: center;
 	background-repeat: no-repeat;
-	background-attachment: fixed;
+	pointer-events: none;
 }
 
 /* 竖屏（宽高比 ≤ 1:1）换成竖版构图，避免把人物裁掉。
    只下载用到的那一张，横屏不会加载竖图。 */
 @media (max-aspect-ratio: 1 / 1) {
-	html[data-bg="art"] {
+	html[data-bg="art"]::before {
 		background-image: var(--bg-art-portrait);
 		background-position: center top;
 	}
@@ -1638,11 +1648,6 @@ body.lightbox-open {
 	.prose pre {
 		font-size: 0.78rem;
 		-webkit-overflow-scrolling: touch;
-	}
-
-	/* iOS 上 background-attachment: fixed 会闪、会错位，退回普通滚动 */
-	html[data-bg="art"] {
-		background-attachment: scroll;
 	}
 }
 
