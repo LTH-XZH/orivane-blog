@@ -92,8 +92,8 @@ html[data-theme="dark"] {
 	--accent-soft: #2a1f1a;
 
 	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
-	--bg-art: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720.jpg");
-	--bg-art-portrait: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720-portrait.jpg");
+	--bg-art: url("/bg/bdc5f7ab3bd400699dbe20f23a021492_720.jpg");
+	--bg-art-portrait: url("/bg/2093de2edae35d965b5e6571f4665273_720.jpg");
 	--bg-veil: 76%;
 }
 
