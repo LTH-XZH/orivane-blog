@@ -1758,3 +1758,36 @@ body.lightbox-open {
 		display: none !important;
 	}
 }
+
+/* 11 深浅色切换动画 ------------------------------------------------------- */
+
+/*
+ * 用 View Transitions 做"从按钮扩散的圆形揭示"：
+ * 旧主题先定格，新主题以按钮为圆心圆开。
+ * 浏览器不支持 View Transitions 时自动退回瞬间切换，不影响使用。
+ */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+
+	::view-transition-old(root) {
+		z-index: 1;
+	}
+
+	::view-transition-new(root) {
+		z-index: 2;
+		animation: theme-wipe 620ms cubic-bezier(0.22, 0.68, 0.25, 1) both;
+	}
+
+	@keyframes theme-wipe {
+		from {
+			clip-path: circle(0% at var(--vt-x, 50%) var(--vt-y, 0%));
+		}
+		to {
+			clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
+		}
+	}
+}

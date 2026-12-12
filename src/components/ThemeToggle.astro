@@ -1,6 +1,6 @@
 ---
 // 深浅色切换。初值由 BaseLayout <head> 里的内联脚本先写好，避免闪白；
-// 这里只负责点击切换 + 记住选择。
+// 这里负责点击切换、记住选择，并在支持的浏览器里播放"从按钮扩散"的圆形过渡。
 ---
 
 <button
@@ -17,6 +17,7 @@
 <script>
 	const STORAGE_KEY = 'theme';
 	const root = document.documentElement;
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 	function syncButtons(theme: string) {
 		const isDark = theme === 'dark';
@@ -28,18 +29,49 @@
 		}
 	}
 
+	function applyTheme(next: string) {
+		root.dataset.theme = next;
+		try {
+			localStorage.setItem(STORAGE_KEY, next);
+		} catch {
+			/* 隐私模式禁用存储时忽略 */
+		}
+		syncButtons(next);
+	}
+
+	type ViewTransitionDocument = Document & {
+		startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+	};
+
+	function toggleTheme(button: HTMLElement) {
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		const transitionDoc = document as ViewTransitionDocument;
+
+		// 不支持 View Transitions，或用户要求减少动效：直接切换
+		if (!transitionDoc.startViewTransition || reduceMotion.matches) {
+			applyTheme(next);
+			return;
+		}
+
+		// 扩散圆心 = 按钮中心；半径 = 到视口最远角的距离
+		const rect = button.getBoundingClientRect();
+		const x = rect.left + rect.width / 2;
+		const y = rect.top + rect.height / 2;
+		const radius = Math.hypot(
+			Math.max(x, window.innerWidth - x),
+			Math.max(y, window.innerHeight - y),
+		);
+
+		root.style.setProperty('--vt-x', `${x}px`);
+		root.style.setProperty('--vt-y', `${y}px`);
+		root.style.setProperty('--vt-r', `${radius}px`);
+
+		transitionDoc.startViewTransition(() => applyTheme(next));
+	}
+
 	syncButtons(root.dataset.theme ?? 'light');
 
 	for (const btn of document.querySelectorAll<HTMLElement>('[data-theme-toggle]')) {
-		btn.addEventListener('click', () => {
-			const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-			root.dataset.theme = next;
-			try {
-				localStorage.setItem(STORAGE_KEY, next);
-			} catch {
-				/* 隐私模式禁用存储时忽略 */
-			}
-			syncButtons(next);
-		});
+		btn.addEventListener('click', () => toggleTheme(btn));
 	}
 </script>
