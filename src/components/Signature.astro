@@ -1,11 +1,12 @@
 ---
 /**
  * 手写签名。
- * 用 --font-script 里的连笔字，再用 clip-path 从右往左"揭开"，
- * steps() 让步进感像笔尖在走。
+ * 默认 Orivane 用从 Segoe Script 导出的内联 SVG，手机和桌面字形相同；
+ * 自定义 text 则回退到 --font-script 系统连笔字。
+ * clip-path 从左向右逐步揭开，模拟笔迹写入。
  *
- * loop 为 true 时进入循环：写完停一会儿 → 从左往右擦掉 → 空一会儿 → 再写。
- * 默认只播一次；prefers-reduced-motion 下两者都直接显示成品。
+ * loop 为 true 时：写完 → 停留 → 擦除，擦除间隔留一层淡淡的签名底稿；
+ * 手机上只写一次并停住。prefers-reduced-motion 下显示完整静态签名。
  */
 interface Props {
 	text?: string;
