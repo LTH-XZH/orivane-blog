@@ -26,20 +26,26 @@ const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16/dist';
 		<!-- 防闪白：必须在样式生效前把 data-theme / data-bg 定下来，所以内联在 head 最前面 -->
 		<script is:inline>
 			(function () {
+				var root = document.documentElement;
+
 				try {
 					var theme = localStorage.getItem('theme');
 					if (theme !== 'light' && theme !== 'dark') {
 						theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 					}
-					document.documentElement.dataset.theme = theme;
-
-					// 彩色背景是独立开关，默认关闭
-					if (localStorage.getItem('bg') === 'art') {
-						document.documentElement.dataset.bg = 'art';
-					}
+					root.dataset.theme = theme;
 				} catch (e) {
-					document.documentElement.dataset.theme = 'light';
+					root.dataset.theme = 'light';
 				}
+
+				// 彩色背景默认开启；只有明确选过「简约」才关掉。
+				// 单独 try：隐私模式下 localStorage 会抛错，那时也应该保持默认彩色。
+				try {
+					if (localStorage.getItem('bg') === 'plain') return;
+				} catch (e) {
+					/* 读不到就按默认处理 */
+				}
+				root.dataset.bg = 'art';
 			})();
 		</script>
 		<BaseHead title={title} description={description} image={image} />

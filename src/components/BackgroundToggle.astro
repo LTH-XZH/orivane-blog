@@ -1,16 +1,17 @@
 ---
 // 彩色背景开关。和深浅色是两个独立维度：
 //   data-theme 控制亮/暗配色，data-bg 控制纯色底/彩色底。
-// 初值同样由 BaseLayout <head> 的内联脚本先写好，避免闪一下。
+// 默认开启彩色底；初值由 BaseLayout <head> 的内联脚本先写好，避免闪一下。
+// 切换时用 View Transitions 做一次淡入过渡，不支持则瞬间切换。
 ---
 
 <button
 	class="theme-toggle bg-toggle"
 	type="button"
 	data-bg-toggle
-	aria-label="打开彩色背景"
-	aria-pressed="false"
-	title="打开彩色背景"
+	aria-label="关闭彩色背景"
+	aria-pressed="true"
+	title="关闭彩色背景"
 >
 	<span aria-hidden="true">✦</span>
 </button>
@@ -18,6 +19,7 @@
 <script>
 	const STORAGE_KEY = 'bg';
 	const root = document.documentElement;
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 	const sync = () => {
 		const on = root.dataset.bg === 'art';
@@ -30,22 +32,43 @@
 		}
 	};
 
+	const apply = (on: boolean) => {
+		if (on) root.dataset.bg = 'art';
+		else delete root.dataset.bg;
+
+		try {
+			localStorage.setItem(STORAGE_KEY, on ? 'art' : 'plain');
+		} catch {
+			/* 隐私模式禁用存储时忽略 */
+		}
+
+		sync();
+	};
+
+	type ViewTransitionDocument = Document & {
+		startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+	};
+
+	const toggle = () => {
+		const on = root.dataset.bg === 'art';
+		const transitionDoc = document as ViewTransitionDocument;
+
+		if (!transitionDoc.startViewTransition || reduceMotion.matches) {
+			apply(!on);
+			return;
+		}
+
+		// data-vt="fade" 让 CSS 知道这次用淡入，而不是深浅色的圆形扩散
+		root.dataset.vt = 'fade';
+		const transition = transitionDoc.startViewTransition(() => apply(!on));
+		transition.finished.finally(() => {
+			delete root.dataset.vt;
+		});
+	};
+
 	sync();
 
 	for (const btn of document.querySelectorAll<HTMLElement>('[data-bg-toggle]')) {
-		btn.addEventListener('click', () => {
-			const on = root.dataset.bg === 'art';
-
-			if (on) delete root.dataset.bg;
-			else root.dataset.bg = 'art';
-
-			try {
-				localStorage.setItem(STORAGE_KEY, on ? 'plain' : 'art');
-			} catch {
-				/* 隐私模式禁用存储时忽略 */
-			}
-
-			sync();
-		});
+		btn.addEventListener('click', toggle);
 	}
 </script>

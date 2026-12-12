@@ -1795,4 +1795,18 @@ body.lightbox-open {
 			clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
 		}
 	}
+
+	/* 彩色/简约切换用淡入，不做圆形扩散 */
+	html[data-vt="fade"]::view-transition-new(root) {
+		animation: bg-fade 420ms ease both;
+	}
+
+	@keyframes bg-fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
 }
