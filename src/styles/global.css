@@ -41,7 +41,7 @@
 	 */
 	--bg-art: url("/bg/573845d2d705ff6ea275b83f67f5cf61_720.jpg");
 	/* 竖屏用的竖版裁切（构图对准人物主体），窄屏时自动切换 */
-	--bg-art-portrait: url("/bg/1f93cdbf1ff56d26d363cc4ba0963787_720.jpg");
+	--bg-art-portrait: url("/bg/573845d2d705ff6ea275b83f67f5cf61_720_cut.jpg");
 	/*
 	 * 压在正文底下的遮罩浓度：越大越"素"，越小越"花"。
 	 * 65% 是拿这张深蓝照片实测过的：正文对比度仍 9:1 上下，
@@ -93,7 +93,7 @@ html[data-theme="dark"] {
 
 	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
 	--bg-art: url("/bg/bdc5f7ab3bd400699dbe20f23a021492_720.jpg");
-	--bg-art-portrait: url("/bg/2093de2edae35d965b5e6571f4665273_720.jpg");
+	--bg-art-portrait: url("/bg/bdc5f7ab3bd400699dbe20f23a021492_720_cut.jpg");
 	--bg-veil: 76%;
 }
 
