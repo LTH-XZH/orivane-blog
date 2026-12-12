@@ -35,6 +35,12 @@
 	--bg-image: none;
 
 	/*
+	 * 纸纹颗粒：只有简约模式（不开彩色背景）且浅色时铺在纸面上。
+	 * 是内联 SVG 噪声，不用额外请求；嫌脏就把它设成 none。
+	 */
+	--paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23p)' opacity='0.035'/></svg>");
+
+	/*
 	 * 彩色模式（导航右上角 ✦）的背景。默认是一层很淡的暖色渐变，
 	 * 想换成自己的图： --bg-art: url("/bg/color.jpg");
 	 * 图片放 public/bg/ 下，建议宽 2000px 以上、压到 300KB 以内。
@@ -127,6 +133,21 @@ html[data-bg="art"]::before {
 
 html[data-bg="art"] body {
 	background-color: color-mix(in srgb, var(--bg) var(--bg-veil), transparent);
+}
+
+/*
+ * 简约模式（浅色）铺一层极淡的纸纹，配合不透明横幅和 1px 墨线，
+ * 让整页读起来像纸上的墨迹，而不是一块纯色板。
+ * 深色模式不铺：黑纸上的噪点只会显脏。
+ */
+html:not([data-bg="art"]):not([data-theme="dark"]) body {
+	background-image: var(--paper-grain);
+	background-repeat: repeat;
+}
+
+html:not([data-bg="art"]):not([data-theme="dark"]) .site-head {
+	background-image: var(--paper-grain);
+	background-repeat: repeat;
 }
 
 /* 02 基础排版 ------------------------------------------------------------- */
@@ -267,11 +288,18 @@ video {
 
 /* 04 导航 ---------------------------------------------------------------- */
 
-/* 顶部横幅：毛玻璃。内容从下面滚过时会被虚化、透出颜色 */
+/* 顶部横幅。
+ * 简约模式：纸面（不透明 + 一道细墨线），跟整站纸绘风格一致；
+ * 彩色模式：毛玻璃，内容从下面滚过时虚化、透出照片。 */
 .site-head {
 	position: sticky;
 	top: 0;
 	z-index: 10;
+	background: var(--bg);
+	border-bottom: 1px solid var(--line);
+}
+
+html[data-bg="art"] .site-head {
 	background: color-mix(in srgb, var(--bg) var(--nav-veil), transparent);
 	-webkit-backdrop-filter: saturate(1.8) blur(20px);
 	backdrop-filter: saturate(1.8) blur(20px);
@@ -287,7 +315,7 @@ html[data-bg="art"] .nav-links a {
 
 /* 不支持 backdrop-filter 的浏览器：退回不透明的底，别让文字失去衬托 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-	.site-head {
+	html[data-bg="art"] .site-head {
 		background: var(--bg);
 	}
 }
