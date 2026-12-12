@@ -14,13 +14,16 @@ interface Props {
 	class?: string;
 }
 
+import signatureMark from '../assets/signature-orivane.svg?raw';
+
 const { text = 'Orivane', size = 'md', loop = false, class: className } = Astro.props;
 const useVectorMark = text === 'Orivane';
+const inlineMark = signatureMark.replace('fill="#000"', 'fill="currentColor"');
 ---
 
 <span
 	class:list={['signature', `signature-${size}`, { 'is-loop': loop, 'signature-vector': useVectorMark }, className]}
 	aria-hidden="true"
 >
-	{useVectorMark ? <span class="signature-mark" /> : text}
+	{useVectorMark ? <span class="signature-mark" set:html={inlineMark} /> : text}
 </span>

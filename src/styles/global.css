@@ -616,43 +616,73 @@ a.cell.is-on:focus-visible {
 	animation: ink-write 1.1s steps(24, end) 0.15s both;
 }
 
-/* 默认 Orivane 签名是从原 Segoe Script 字形导出的 SVG，手机也能显示完全相同的字形 */
-.signature-mark {
-	display: block;
-	aspect-ratio: 4.4 / 1;
+/* 默认 Orivane 签名是原 Segoe Script 的 SVG 轮廓，完全不依赖设备字体 */
+.signature.signature-vector {
+	position: relative;
+	clip-path: none;
+	animation: none;
+}
+
+/* 桌面循环擦除时留一层极淡的签名底稿，避免空白期看起来像没加载 */
+.signature.signature-vector.is-loop::before {
+	content: "";
+	position: absolute;
+	inset: 0;
 	background: currentColor;
-	-webkit-mask-image: url("/signature-orivane.svg");
-	-webkit-mask-repeat: no-repeat;
-	-webkit-mask-position: center;
-	-webkit-mask-size: contain;
-	mask-image: url("/signature-orivane.svg");
-	mask-repeat: no-repeat;
-	mask-position: center;
-	mask-size: contain;
+	opacity: 0.22;
+	-webkit-mask: url("/signature-orivane.svg") center / contain no-repeat;
+	mask: url("/signature-orivane.svg") center / contain no-repeat;
+	pointer-events: none;
 }
 
-.signature-sm .signature-mark {
+.signature-mark {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 4.4 / 1;
+	clip-path: inset(0 100% 0 0);
+	animation: ink-write 1.1s steps(24, end) 0.15s both;
+}
+
+.signature-mark svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.signature-vector.is-loop .signature-mark {
+	animation: ink-cycle 7s steps(24, end) 0.3s infinite both;
+}
+
+/* SVG 标记的宽度要设在外层，避免百分比子项和自动宽度互相依赖 */
+.signature-vector.signature-sm {
 	width: 7rem;
+	max-width: 100%;
 }
 
-.signature-md .signature-mark {
+.signature-vector.signature-md {
 	width: clamp(10rem, 24vw, 18rem);
+	max-width: 100%;
 }
 
-.signature-lg .signature-mark {
+.signature-vector.signature-lg {
 	width: clamp(14rem, 36vw, 26rem);
+	max-width: 100%;
 }
 
-.signature-xl .signature-mark {
-	width: min(100%, clamp(15rem, 44vw, 31rem));
+.signature-vector.signature-xl {
+	/* 用明确宽度，避免手机/弹性布局中百分比宽度收缩成只剩首字母 */
+	width: clamp(15rem, 44vw, 31rem);
+	max-width: 100%;
 }
 
 .signature-sm {
 	font-size: 1.6rem;
 }
 
-/* 循环模式：写一遍 → 停住 → 从左擦掉 → 空一下 → 再来 */
-.signature.is-loop {
+/* 文字回退模式的循环；SVG 签名把动画放在笔迹层上 */
+.signature.is-loop:not(.signature-vector) {
 	animation: ink-cycle 7s steps(24, end) 0.3s infinite both;
 }
 
@@ -1533,9 +1563,21 @@ body.lightbox-open {
 		--step-1: 1rem;
 	}
 
-	/* 手机上不循环：只写一次就停住。
-	   否则用户正好撞上"擦干净后的空白期"，会以为签名没加载出来。 */
-	.signature.is-loop {
+	/* 手机上只写一次就停住，避免循环空白期 */
+	.signature.is-loop:not(.signature-vector) {
+		animation: ink-write 1.2s steps(24, end) 0.2s both;
+	}
+
+	.signature.signature-vector.is-loop {
+		animation: none;
+		clip-path: none;
+	}
+
+	.signature.signature-vector.is-loop::before {
+		display: none;
+	}
+
+	.signature.signature-vector.is-loop .signature-mark {
 		animation: ink-write 1.2s steps(24, end) 0.2s both;
 	}
 
@@ -1693,5 +1735,14 @@ body.lightbox-open {
 	.signature {
 		clip-path: none !important;
 		opacity: 1 !important;
+	}
+
+	.signature-mark {
+		clip-path: none !important;
+		animation: none !important;
+	}
+
+	.signature.signature-vector.is-loop::before {
+		display: none !important;
 	}
 }
