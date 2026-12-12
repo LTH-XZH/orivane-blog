@@ -350,13 +350,6 @@ html[data-bg="art"] .nav-links a {
 	border-color: var(--accent);
 }
 
-@media (max-width: 420px) {
-	/* 极窄屏先收掉这个可选按钮，别把导航挤爆 */
-	.bg-toggle {
-		display: none;
-	}
-}
-
 /* 05 首屏 ---------------------------------------------------------------- */
 
 .hero {
@@ -1576,22 +1569,22 @@ body.lightbox-open {
 	}
 
 	.brand {
-		font-size: 0.76rem;
-		letter-spacing: 0.1em;
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
 	}
 
 	.nav-links {
-		gap: 0.8rem;
+		gap: 0.55rem;
 	}
 
 	.nav-links a {
-		font-size: 0.8rem;
+		font-size: 0.74rem;
 	}
 
-	/* 触摸目标别小于 36px */
-	.theme-toggle {
-		width: 2.25rem;
-		height: 2.25rem;
+	/* 两个图标按钮都保留：进一步缩窄间距，不隐藏彩色背景开关 */
+	.nav-links .theme-toggle {
+		width: 2rem;
+		height: 2rem;
 	}
 
 	.hero {
