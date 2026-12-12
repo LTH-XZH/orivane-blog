@@ -15,8 +15,12 @@ interface Props {
 }
 
 const { text = 'Orivane', size = 'md', loop = false, class: className } = Astro.props;
+const useVectorMark = text === 'Orivane';
 ---
 
-<span class:list={['signature', `signature-${size}`, { 'is-loop': loop }, className]} aria-hidden="true">
-	{text}
+<span
+	class:list={['signature', `signature-${size}`, { 'is-loop': loop, 'signature-vector': useVectorMark }, className]}
+	aria-hidden="true"
+>
+	{useVectorMark ? <span class="signature-mark" /> : text}
 </span>
