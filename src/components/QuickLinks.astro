@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { GITHUB_URL } from '../consts';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -10,6 +11,10 @@ const links = posts.map((post) => `/blog/${post.id}/`);
 ---
 
 <div class="home-actions">
+	<a class="tile" href={GITHUB_URL} target="_blank" rel="noreferrer">
+		<span class="tile-label">GitHub</span>
+		<span class="tile-hint" aria-hidden="true">↗</span>
+	</a>
 	<a class="tile" href="/blog/" data-random data-hrefs={JSON.stringify(links)}>
 		<span class="tile-label">随便翻翻</span>
 		<span class="tile-hint" aria-hidden="true">↘</span>
