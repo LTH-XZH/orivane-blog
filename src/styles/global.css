@@ -40,6 +40,8 @@
 	 * 图片放 public/bg/ 下，建议宽 2000px 以上、压到 300KB 以内。
 	 */
 	--bg-art: url("/bg/573845d2d705ff6ea275b83f67f5cf61_720.jpg");
+	/* 竖屏用的竖版裁切（构图对准人物主体），窄屏时自动切换 */
+	--bg-art-portrait: url("/bg/573845d2d705ff6ea275b83f67f5cf61_720-portrait.jpg");
 	/*
 	 * 压在正文底下的遮罩浓度：越大越"素"，越小越"花"。
 	 * 65% 是拿这张深蓝照片实测过的：正文对比度仍 9:1 上下，
@@ -91,6 +93,7 @@ html[data-theme="dark"] {
 
 	/* 深色模式下的彩色背景：同色系压暗，别开灯 */
 	--bg-art: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720.jpg");
+	--bg-art-portrait: url("/bg/843f3c22c92e8a4000de6da19d7f92ee_720-portrait.jpg");
 	--bg-veil: 76%;
 }
 
@@ -101,6 +104,15 @@ html[data-bg="art"] {
 	background-position: center;
 	background-repeat: no-repeat;
 	background-attachment: fixed;
+}
+
+/* 竖屏（宽高比 ≤ 1:1）换成竖版构图，避免把人物裁掉。
+   只下载用到的那一张，横屏不会加载竖图。 */
+@media (max-aspect-ratio: 1 / 1) {
+	html[data-bg="art"] {
+		background-image: var(--bg-art-portrait);
+		background-position: center top;
+	}
 }
 
 html[data-bg="art"] body {
