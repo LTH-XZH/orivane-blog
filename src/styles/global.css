@@ -16,6 +16,8 @@
  * 正式启用请改成自托管子集，见下文 --font-ui。
  * 注意：CDN 拉不到时会回退到系统楷体（KaiTi），不会白屏。 */
 @import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css");
+/* 跨平台的英文手写签名字体；Android/iOS 没有 Segoe Script 这类系统字 */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css");
 
 /* 01 设计令牌 ------------------------------------------------------------- */
 
@@ -65,10 +67,10 @@
 
 	/* 标题字体 */
 	--font-display: "LXGW WenKai", "霞鹜文楷", "DengXian", "等线", sans-serif;
-	/* 手写签名用的连笔字：用系统自带的那几款 */
+	/* 手写签名：先用跨平台 webfont，CDN 不通时回退到系统连笔字 */
 	--font-script:
-		"Segoe Script", "Snell Roundhand", "Bradley Hand", "Ink Free", "Lucida Handwriting",
-		"Brush Script MT", cursive;
+		"Great Vibes", "Segoe Script", "Snell Roundhand", "Bradley Hand", "Ink Free",
+		"Lucida Handwriting", "Brush Script MT", cursive;
 
 	/* 字号阶梯：正文 → 小标题 → 段落标题 → 首屏标题 */
 	--step-1: 1.0625rem;
